@@ -30,3 +30,19 @@ SELECT * REPLACE (
   END AS Churn_Reason
 )
 FROM beauty_churn.customers_step3;
+
+-- validate_churn_reason
+-- Purpose : show the previously missing Churn_Reason rows before and after cleaning
+-- Result  : 4 rows (CUST-001, CUST-003, CUST-004, CUST-005), all replaced
+--           with 'Unknown / Unspecified'
+
+SELECT
+  b.Customer_ID,
+  b.Customer_Status,
+  b.Churn_Reason AS churn_reason_before,
+  a.Churn_Reason AS churn_reason_after
+FROM beauty_churn.customers_step3 AS b
+JOIN beauty_churn.customers_step4 AS a
+  ON b.Customer_ID = a.Customer_ID
+WHERE b.Churn_Reason != a.Churn_Reason
+ORDER BY b.Customer_ID;
