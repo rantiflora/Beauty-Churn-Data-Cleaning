@@ -43,3 +43,21 @@ SELECT * REPLACE (
   ) AS Days_Since_Last_Order
 )
 FROM beauty_churn.customers_step4;
+
+-- validate_dates
+-- Purpose : show the previously dirty Last_Order_Date / Days_Since_Last_Order rows
+--           before and after cleaning
+-- Result  : 3 rows (CUST-011, CUST-034, CUST-089), no future dates or negative days left
+
+SELECT
+  b.Customer_ID,
+  b.Last_Order_Date AS last_order_date_before,
+  a.Last_Order_Date AS last_order_date_after,
+  b.Days_Since_Last_Order AS days_before,
+  a.Days_Since_Last_Order AS days_after
+FROM beauty_churn.customers_step4 AS b
+JOIN beauty_churn.customers_step5 AS a
+  ON b.Customer_ID = a.Customer_ID
+WHERE b.Last_Order_Date != a.Last_Order_Date
+   OR b.Days_Since_Last_Order != a.Days_Since_Last_Order
+ORDER BY b.Customer_ID;
