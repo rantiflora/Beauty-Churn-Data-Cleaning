@@ -25,3 +25,17 @@ SELECT * REPLACE (
   END AS Customer_Segment
 )
 FROM beauty_churn.customers_step2;
+
+-- validate_segment
+-- Purpose : show the previously dirty Customer_Segment rows before and after cleaning
+-- Result  : 2 rows (CUST-061, CUST-076), both standardized
+
+SELECT
+  b.Customer_ID,
+  b.Customer_Segment AS segment_before,
+  a.Customer_Segment AS segment_after
+FROM beauty_churn.customers_step2 AS b
+JOIN beauty_churn.customers_step3 AS a
+  ON b.Customer_ID = a.Customer_ID
+WHERE b.Customer_Segment != a.Customer_Segment
+ORDER BY b.Customer_ID;
