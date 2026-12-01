@@ -50,3 +50,19 @@ FROM beauty_churn.transaction_step1 AS t
 LEFT JOIN beauty_churn.dim_product_step5 AS p
 ON t.Product_ID = p.Product_ID);
 
+-- VALIDATE: re-run the numeric issue check on the fixed table
+-- Expected: 1 row (ORD-5056, the outlier intentionally left unfixed)
+SELECT *
+FROM beauty_churn.transaction_step2
+WHERE
+  COALESCE(LEAST(Qty, Gross_Sales_USD, Net_Revenue_USD, COGS_USD, Profit_USD), 0) <= 0
+  OR COALESCE(Discount_USD, -1) < 0
+  OR Qty != ROUND(Qty)
+  OR Gross_Sales_USD != ROUND(Gross_Sales_USD, 2)
+  OR Discount_USD != ROUND(Discount_USD, 2)
+  OR Net_Revenue_USD != ROUND(Net_Revenue_USD, 2)
+  OR COGS_USD != ROUND(COGS_USD, 2)
+  OR Profit_USD != ROUND(Profit_USD, 2)
+  OR Qty > 20;
+
+
