@@ -122,3 +122,36 @@ ORDER BY c.Total_Orders, b.categories_bought;
 **Takeaway:** Among the 203 customers who placed a second order, 140 (69.0%) bought from a category different from their first purchase, while 31.0% stayed in the same category. Customers who do come back therefore tend to branch out into another product type rather than repeat the same one.
 *Note: This covers only customers who reordered (203 of 400), and with just 4 categories available, a new-category purchase is a likely outcome even without deliberate routine-building.*
 
+### Query D: Performance by First Category
+**Goal:** Find which first category leads to the lowest churn and the broadest routines.
+```sql
+WITH customer_summary AS (
+  SELECT
+    Customer_ID,
+    COUNT(DISTINCT Product_Category) AS categories_bought,
+    MAX(CASE WHEN Order_Sequence = 1 THEN Product_Category END) AS first_category
+  FROM beauty_churn.transaction_step4
+  GROUP BY Customer_ID
+)
+SELECT
+  s.first_category,
+  COUNT(*) AS customers,
+  ROUND(100 * COUNTIF(c.Customer_Status = 'Churned') / COUNT(*), 1) AS pct_churned,
+  ROUND(100 * COUNTIF(c.Total_Orders > 1) / COUNT(*), 1) AS pct_repeat,
+  ROUND(AVG(s.categories_bought), 2) AS avg_categories_bought,
+  ROUND(AVG(c.Total_Lifetime_Spend_USD), 1) AS avg_lifetime_spend_usd
+FROM customer_summary s
+JOIN beauty_churn.customers_step7 c
+  ON s.Customer_ID = c.Customer_ID
+GROUP BY s.first_category
+ORDER BY pct_churned;
+**How it works:** For each customer, the query records the category of their first order (`Order_Sequence = 1`) and how many categories they bought in total. Customers are then grouped by first category to compare churn, repeat rate, breadth, and spend.
+**Result:**
+| first_category | customers | pct_churned | pct_repeat | avg_categories_bought | avg_lifetime_spend_usd |
+|---|---|---|---|---|---|
+| Moisturizer & SPF | 106 | 42.5 | 62.3 | 2.06 | 179.2 |
+| Cleanser | 53 | 54.7 | 47.2 | 1.68 | 101.6 |
+| Serum | 173 | 55.5 | 48.0 | 1.64 | 124.7 |
+| Toner | 68 | 60.3 | 42.6 | 1.60 | 83.2 |
+**Takeaway:** Customers who start with Moisturizer & SPF have the lowest churn (42.5%), the highest repeat rate (62.3%), the broadest routines (2.06 categories), and the highest average lifetime spend ($179.2). Toner starters do worst (60.3% churn, 42.6% repeat, $83.2 spend). Serum is the most common first category (173 of 400 customers, or 43.3%) but sits in the weaker group, with 55.5% churn.
+*Note: Moisturizer & SPF contains three of the four best entry products found in Problem 3 (PROD-06, PROD-04, PROD-01), while Serum and Toner contain most of the high-strength products. Part of the category gap may therefore reflect product strength rather than the category itself. Average categories bought also depends on the number of orders (see Query B).*
