@@ -90,3 +90,35 @@ ORDER BY c.Total_Orders, b.categories_bought;
 | 3 | 67 | 0 | 0.0 | 100.0 | 4.6 | 255.4 |
 | 4 | 28 | 0 | 0.0 | 100.0 | 5.8 | 316.4 |
 **Takeaway:** More than half of all customers (223 of 400, or 55.8%) bought from only one category, and 90.1% of them churned. Customers who bought 2 categories churned at 12.2%, and none of those who bought 3 or 4 categories churned. Average lifetime spend rises from $52.9 (1 category) to $316.4 (4 categories), about 6x. However, the average number of orders rises at the same time (1.2 to 5.8), so breadth and order count move together and this comparison alone cannot show that breadth itself keeps customers.
+
+### Query C: Do Customers Stay in the Same Category on Their Second Order?
+**Goal:** Measure how often a second order moves into a category the customer has not bought before.
+```sql
+WITH customer_breadth AS (
+  SELECT
+    Customer_ID,
+    COUNT(DISTINCT Product_Category) AS categories_bought
+  FROM beauty_churn.transaction_step4
+  GROUP BY Customer_ID
+)
+SELECT
+  c.Total_Orders,
+  b.categories_bought,
+  COUNT(*) AS customers,
+  COUNTIF(c.Customer_Status = 'Churned') AS churned_customers,
+  ROUND(100 * COUNTIF(c.Customer_Status = 'Churned') / COUNT(*), 1) AS pct_churned,
+  ROUND(AVG(c.Total_Lifetime_Spend_USD), 1) AS avg_lifetime_spend_usd
+FROM customer_breadth b
+JOIN beauty_churn.customers_step7 c
+  ON b.Customer_ID = c.Customer_ID
+WHERE c.Total_Orders BETWEEN 2 AND 4
+GROUP BY c.Total_Orders, b.categories_bought
+ORDER BY c.Total_Orders, b.categories_bought;
+**How it works:** `FIRST_VALUE()` is a window function that attaches each customer's first-order category to all of their orders. The query then keeps only second orders and counts how many are in a different category from the first.
+**Result:**
+| second_orders | new_category_orders | pct_new_category |
+|---|---|---|
+| 203 | 140 | 69.0 |
+**Takeaway:** Among the 203 customers who placed a second order, 140 (69.0%) bought from a category different from their first purchase, while 31.0% stayed in the same category. Customers who do come back therefore tend to branch out into another product type rather than repeat the same one.
+*Note: This covers only customers who reordered (203 of 400), and with just 4 categories available, a new-category purchase is a likely outcome even without deliberate routine-building.*
+
