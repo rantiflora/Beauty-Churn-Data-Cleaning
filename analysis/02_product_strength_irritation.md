@@ -114,3 +114,44 @@ ORDER BY total_profit_usd DESC;
 | PROD-15 | Glycolic Acid 15% Resurfacing Night Peel 30ml | High-Strength Active (Purging Risk) | 22 | 1,032.00 | 713.00 | 69.1 |
 | PROD-17 | Benzoyl Peroxide 5% Intensive Acne Wash 150ml | High-Strength Active (Purging Risk) | 28 | 952.90 | 616.90 | 64.7 |
 **Takeaway:** Margins are almost the same across all 18 products (64.7% to 70.0%), so high-strength products are not less profitable per sale. They earn less in total because they are ordered far less: the 6 high-strength products account for 161 of 983 orders (about 27 orders per product, versus about 71 for gentle products) and only about 16% of total profit ($5,787 of $35,499). The top product, PROD-06 (Peptide Firming Eye & Neck Cream), alone earns $4,878, more than all but one of the other groups' combined best sellers.
+
+### Query D: Best Entry Products
+**Goal:** Find which first products lead to the lowest churn and the most valuable customers.
+```sql
+SELECT
+  c.First_Product_ID,
+  p.Product_Name,
+  p.Active_Strength_Level,
+  COUNT(*) AS customers,
+  ROUND(100 * COUNTIF(c.Customer_Status = 'Churned') / COUNT(*), 1) AS pct_churned,
+  ROUND(100 * COUNTIF(c.Total_Orders > 1) / COUNT(*), 1) AS pct_repeat,
+  ROUND(AVG(c.Total_Lifetime_Spend_USD), 1) AS avg_lifetime_spend_usd
+FROM beauty_churn.customers_step7 c
+JOIN beauty_churn.dim_product_step6 p
+  ON c.First_Product_ID = p.Product_ID
+GROUP BY c.First_Product_ID, p.Product_Name, p.Active_Strength_Level
+ORDER BY pct_churned;
+**How it works:** Customers are grouped by the product they bought first. For each product, the query calculates churn rate, repeat rate, and average lifetime spend, sorted from the lowest to the highest churn.
+**Result:**
+| First_Product_ID | Product_Name | Active_Strength_Level | customers | pct_churned | pct_repeat | avg_lifetime_spend_usd |
+|---|---|---|---|---|---|---|
+| PROD-06 | Peptide Firming Eye & Neck Cream 30ml | Gentle / Barrier Safe | 33 | 21.2 | 78.8 | 223.6 |
+| PROD-02 | Hyaluronic Acid B5 Hydrating Serum 30ml | Gentle / Barrier Safe | 22 | 22.7 | 77.3 | 210.0 |
+| PROD-04 | Ultra-Light Invisible Fluid SPF50+ 50ml | Gentle / Barrier Safe | 26 | 26.9 | 73.1 | 199.0 |
+| PROD-01 | Ceramide Barrier Repair Cream 50ml | Gentle / Barrier Safe | 21 | 28.6 | 71.4 | 187.1 |
+| PROD-08 | Vitamin C 15% + Ferulic Glow Serum 30ml | Moderate Active | 30 | 30.0 | 70.0 | 178.8 |
+| PROD-03 | Centella Calming Gel Cleanser 150ml | Gentle / Barrier Safe | 16 | 31.3 | 68.8 | 185.5 |
+| PROD-12 | Bakuchiol 1% Gentle Retinol Alternative 30ml | Gentle / Barrier Safe | 13 | 38.5 | 61.5 | 113.3 |
+| PROD-07 | Niacinamide 10% + Zinc Pore Refining Serum 30ml | Moderate Active | 28 | 39.3 | 60.7 | 148.8 |
+| PROD-05 | Squalane + Oat Soothing Milky Toner 150ml | Gentle / Barrier Safe | 25 | 44.0 | 56.0 | 114.4 |
+| PROD-10 | Salicylic Acid 2% BHA Clarifying Cleanser 150ml | Moderate Active | 12 | 50.0 | 50.0 | 100.3 |
+| PROD-11 | PHA + Kombucha Glow Essence Toner 150ml | Moderate Active | 16 | 56.3 | 43.8 | 71.0 |
+| PROD-17 | Benzoyl Peroxide 5% Intensive Acne Wash 150ml | High-Strength Active (Purging Risk) | 25 | 72.0 | 32.0 | 48.5 |
+| PROD-15 | Glycolic Acid 15% Resurfacing Night Peel 30ml | High-Strength Active (Purging Risk) | 18 | 72.2 | 38.9 | 79.7 |
+| PROD-09 | Azelaic Acid 10% Redness Relief Serum 30ml | Moderate Active | 16 | 75.0 | 25.0 | 71.3 |
+| PROD-14 | AHA 10% + BHA 2% Exfoliating Acid Toner 150ml | High-Strength Active (Purging Risk) | 27 | 77.8 | 29.6 | 61.5 |
+| PROD-18 | Vitamin C 23% Pure L-Ascorbic Suspension 30ml | High-Strength Active (Purging Risk) | 23 | 87.0 | 21.7 | 72.3 |
+| PROD-16 | Adapalene 0.1% Clinical Acne Clearing Gel 30g | High-Strength Active (Purging Risk) | 23 | 91.3 | 17.4 | 74.3 |
+| PROD-13 | Clinical Retinol 1.0% Night Renewal Cream 30ml | High-Strength Active (Purging Risk) | 26 | 96.2 | 23.1 | 96.7 |
+**Takeaway:** The four best entry products are all gentle: PROD-06, PROD-02, PROD-04, and PROD-01 have churn of 21.2% to 28.6%, repeat rates of 71% to 79%, and average lifetime spend of $187 to $224, led by PROD-06 (21.2% churn, $223.60). All six high-strength products are among the seven worst entry products, with churn of 72.0% to 96.2% and average lifetime spend of only $48.50 to $96.70. The worst is PROD-13 (Clinical Retinol), where 96.2% of customers who started with it churned. Being gentle is not a guarantee, though: PROD-12 and PROD-05 reach 38.5% and 44.0% churn.
+*Note: Only 12 to 33 customers started with each product, so product-level results are directional.*
