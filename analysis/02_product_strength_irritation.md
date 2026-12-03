@@ -75,3 +75,42 @@ ORDER BY irritation_churn DESC;
 | Gentle / Barrier Safe | 156 | 46 | 0 | 0.0 | 0.0 |
 **Takeaway:** All 76 customers who churned because of skin irritation started with a high-strength product, which means 64.4% of churn in that group and 53.5% of all customers who started with it. No customer in the Moderate or Gentle groups left for this reason. The other 42 churned high-strength customers (29.6% of the group) left for other reasons, a rate close to the overall churn of gentle starters (29.5%).
 
+### Query C: Profit and Margin by Product
+**Goal:** Check whether high-strength products earn less margin or less total profit than others.
+```sql
+SELECT
+  p.Product_ID,
+  p.Product_Name,
+  p.Active_Strength_Level,
+  COUNT(*) AS orders,
+  ROUND(SUM(t.Net_Revenue_USD), 2) AS net_revenue_usd,
+  ROUND(SUM(t.Profit_USD), 2) AS total_profit_usd,
+  ROUND(100 * SUM(t.Profit_USD) / SUM(t.Net_Revenue_USD), 1) AS margin_pct
+FROM beauty_churn.transaction_step4 t
+JOIN beauty_churn.dim_product_step6 p
+  ON t.Product_ID = p.Product_ID
+GROUP BY p.Product_ID, p.Product_Name, p.Active_Strength_Level
+ORDER BY total_profit_usd DESC;
+**How it works:** Transactions are joined to products so each order carries its product details. For each product, the query sums revenue and profit, then divides profit by revenue to get the margin percentage.
+**Result:**
+| Product_ID | Product_Name | Active_Strength_Level | orders | net_revenue_usd | total_profit_usd | margin_pct |
+|---|---|---|---|---|---|---|
+| PROD-06 | Peptide Firming Eye & Neck Cream 30ml | Gentle / Barrier Safe | 91 | 6,996.60 | 4,877.60 | 69.7 |
+| PROD-08 | Vitamin C 15% + Ferulic Glow Serum 30ml | Moderate Active | 69 | 4,447.80 | 3,055.80 | 68.7 |
+| PROD-12 | Bakuchiol 1% Gentle Retinol Alternative 30ml | Gentle / Barrier Safe | 63 | 3,993.80 | 2,772.80 | 69.4 |
+| PROD-02 | Hyaluronic Acid B5 Hydrating Serum 30ml | Gentle / Barrier Safe | 64 | 3,513.60 | 2,451.60 | 69.8 |
+| PROD-04 | Ultra-Light Invisible Fluid SPF50+ 50ml | Gentle / Barrier Safe | 79 | 3,462.60 | 2,422.60 | 70.0 |
+| PROD-01 | Ceramide Barrier Repair Cream 50ml | Gentle / Barrier Safe | 66 | 3,503.70 | 2,393.70 | 68.3 |
+| PROD-07 | Niacinamide 10% + Zinc Pore Refining Serum 30ml | Moderate Active | 77 | 3,360.00 | 2,312.00 | 68.8 |
+| PROD-09 | Azelaic Acid 10% Redness Relief Serum 30ml | Moderate Active | 61 | 3,375.75 | 2,305.75 | 68.3 |
+| PROD-05 | Squalane + Oat Soothing Milky Toner 150ml | Gentle / Barrier Safe | 77 | 3,191.40 | 2,167.40 | 67.9 |
+| PROD-11 | PHA + Kombucha Glow Essence Toner 150ml | Moderate Active | 65 | 3,061.50 | 2,062.50 | 67.4 |
+| PROD-13 | Clinical Retinol 1.0% Night Renewal Cream 30ml | High-Strength Active (Purging Risk) | 29 | 2,334.80 | 1,592.80 | 68.2 |
+| PROD-03 | Centella Calming Gel Cleanser 150ml | Gentle / Barrier Safe | 60 | 2,214.00 | 1,514.00 | 68.4 |
+| PROD-10 | Salicylic Acid 2% BHA Clarifying Cleanser 150ml | Moderate Active | 50 | 1,971.25 | 1,376.25 | 69.8 |
+| PROD-18 | Vitamin C 23% Pure L-Ascorbic Suspension 30ml | High-Strength Active (Purging Risk) | 27 | 1,520.20 | 1,052.20 | 69.2 |
+| PROD-16 | Adapalene 0.1% Clinical Acne Clearing Gel 30g | High-Strength Active (Purging Risk) | 26 | 1,465.20 | 985.20 | 67.2 |
+| PROD-14 | AHA 10% + BHA 2% Exfoliating Acid Toner 150ml | High-Strength Active (Purging Risk) | 29 | 1,204.50 | 826.50 | 68.6 |
+| PROD-15 | Glycolic Acid 15% Resurfacing Night Peel 30ml | High-Strength Active (Purging Risk) | 22 | 1,032.00 | 713.00 | 69.1 |
+| PROD-17 | Benzoyl Peroxide 5% Intensive Acne Wash 150ml | High-Strength Active (Purging Risk) | 28 | 952.90 | 616.90 | 64.7 |
+**Takeaway:** Margins are almost the same across all 18 products (64.7% to 70.0%), so high-strength products are not less profitable per sale. They earn less in total because they are ordered far less: the 6 high-strength products account for 161 of 983 orders (about 27 orders per product, versus about 71 for gentle products) and only about 16% of total profit ($5,787 of $35,499). The top product, PROD-06 (Peptide Firming Eye & Neck Cream), alone earns $4,878, more than all but one of the other groups' combined best sellers.
