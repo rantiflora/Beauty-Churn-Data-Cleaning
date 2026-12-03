@@ -58,3 +58,35 @@ ORDER BY b.categories_bought;
 | 4 | 28 | 0 | 0.0 | 100.0 | 5.8 | 316.4 |
 **Takeaway:** More than half of all customers (223 of 400, or 55.8%) bought from only one category, and 90.1% of them churned. Customers who bought 2 categories churned at 12.2%, and none of those who bought 3 or 4 categories churned. Average lifetime spend rises from $52.9 (1 category) to $316.4 (4 categories), about 6x. However, the average number of orders rises at the same time (1.2 to 5.8), so breadth and order count move together and this comparison alone cannot show that breadth itself keeps customers.
 
+### Query B: The Same Comparison at an Equal Number of Orders
+**Goal:** Check whether buying more categories makes a difference when customers have placed the same number of orders.
+```sql
+WITH customer_breadth AS (
+  SELECT
+    Customer_ID,
+    COUNT(DISTINCT Product_Category) AS categories_bought
+  FROM beauty_churn.transaction_step4
+  GROUP BY Customer_ID
+)
+SELECT
+  c.Total_Orders,
+  b.categories_bought,
+  COUNT(*) AS customers,
+  COUNTIF(c.Customer_Status = 'Churned') AS churned_customers,
+  ROUND(100 * COUNTIF(c.Customer_Status = 'Churned') / COUNT(*), 1) AS pct_churned,
+  ROUND(AVG(c.Total_Lifetime_Spend_USD), 1) AS avg_lifetime_spend_usd
+FROM customer_breadth b
+JOIN beauty_churn.customers_step7 c
+  ON b.Customer_ID = c.Customer_ID
+WHERE c.Total_Orders BETWEEN 2 AND 4
+GROUP BY c.Total_Orders, b.categories_bought
+ORDER BY c.Total_Orders, b.categories_bought;
+**How it works:** Customers are compared only against others with the same number of orders (2, 3, or 4). If breadth really matters, churn and spend should still differ between 1, 2, and 3 categories within the same order count. One-time buyers are excluded because they can only have one category.
+**Result:**
+| categories_bought | customers | churned_customers | pct_churned | pct_repeat | avg_orders | avg_lifetime_spend_usd |
+|---|---|---|---|---|---|---|
+| 1 | 223 | 201 | 90.1 | 11.7 | 1.2 | 52.9 |
+| 2 | 82 | 10 | 12.2 | 100.0 | 3.1 | 168.8 |
+| 3 | 67 | 0 | 0.0 | 100.0 | 4.6 | 255.4 |
+| 4 | 28 | 0 | 0.0 | 100.0 | 5.8 | 316.4 |
+**Takeaway:** More than half of all customers (223 of 400, or 55.8%) bought from only one category, and 90.1% of them churned. Customers who bought 2 categories churned at 12.2%, and none of those who bought 3 or 4 categories churned. Average lifetime spend rises from $52.9 (1 category) to $316.4 (4 categories), about 6x. However, the average number of orders rises at the same time (1.2 to 5.8), so breadth and order count move together and this comparison alone cannot show that breadth itself keeps customers.
