@@ -155,3 +155,29 @@ ORDER BY pct_churned;
 | Toner | 68 | 60.3 | 42.6 | 1.60 | 83.2 |
 **Takeaway:** Customers who start with Moisturizer & SPF have the lowest churn (42.5%), the highest repeat rate (62.3%), the broadest routines (2.06 categories), and the highest average lifetime spend ($179.2). Toner starters do worst (60.3% churn, 42.6% repeat, $83.2 spend). Serum is the most common first category (173 of 400 customers, or 43.3%) but sits in the weaker group, with 55.5% churn.
 *Note: Moisturizer & SPF contains three of the four best entry products found in Problem 3 (PROD-06, PROD-04, PROD-01), while Serum and Toner contain most of the high-strength products. Part of the category gap may therefore reflect product strength rather than the category itself. Average categories bought also depends on the number of orders (see Query B).*
+
+## 4. Insights Recommendations & limitations
+
+### Insight 1: Basket breadth looks powerful, but it is mostly an order-count effect
+- **Finding:** Customers who bought 1 category churned at 90.1%, while none of those who bought 3 or 4 categories churned, and average lifetime spend rose from $52.9 to $316.4. But average orders rose at the same time (1.2 to 5.8). When customers with the same number of orders are compared, the gap disappears: with 2 orders, churn is 23.5% (1 category) vs 24.4% (2 categories) and spend is $97.1 vs $99.8; with 3 orders, nobody churned and spend is about $151 to $156 in every group.
+- **Why it matters:** Each order contains one product, so customers who order more automatically cover more categories. Reading the headline numbers alone would wrongly suggest that selling more categories keeps customers.
+- **Recommendation:** Do not justify bundles or routine kits with the headline breadth numbers. If the business wants to try them, run a controlled test (kit offer vs no offer) and measure orders per customer and churn, since this data cannot test a bundle effect.
+
+### Insight 2: The real drop-off is between the second and third order
+- **Finding:** Among customers with exactly 2 orders, about 24% churned, while no customer with 3 or more orders churned. Only 203 of 400 customers (50.8%) placed a second order at all.
+- **Why it matters:** Retention is decided in the first few orders. Getting customers to a third order matters far more than how many categories they have tried.
+- **Recommendation:** Concentrate retention efforts on the second and third order: a timed reminder after the first order (see the timing test in Problem 2) and a follow-up nudge after the second. Measure success by the share of customers reaching a third order.
+
+### Insight 3: Customers who return tend to branch out, and the first category matters
+- **Finding:** 69.0% of second orders (140 of 203) went to a category different from the first purchase. Customers who started with Moisturizer & SPF did best (42.5% churn, 62.3% repeat, $179.2 average spend), while Toner starters did worst (60.3% churn, $83.2). Serum is the most common first category (43.3% of customers) but churns at 55.5%.
+- **Why it matters:** Many customers enter through a weaker door. Moisturizer & SPF contains three of the four best entry products from Problem 3 (PROD-06, PROD-04, PROD-01), so part of this gap likely reflects gentle product strength rather than the category alone.
+- **Recommendation:** Lead new-customer offers with the gentle Moisturizer & SPF products, and steer Serum buyers toward the gentle serum PROD-02 (22.7% churn as a first product in Problem 3) instead of high-strength serums. Use a second-order cross-sell into a different category as the natural next step, since most returning customers do this anyway.
+
+### Limitations
+- Each order holds a single product, so breadth can never exceed the number of orders and the two cannot be fully separated. There is no multi-item order or bundle data, so the effect of a bundle cannot be measured.
+- All findings are associations, not proof of cause. No experiment was run.
+- Groups at equal order counts are small (1 to 41 customers), and the 4-order group is too small to compare.
+- The first-category gap is mixed up with product strength (Problem 3), and this was not separated.
+- The second-order analysis covers only customers who reordered, and with only 4 categories a new-category purchase is likely even without deliberate routine-building.
+- Patterns such as 0% churn at 3+ orders are unusually clean and suggest a synthetic dataset. Churn labels also come with the dataset without a documented rule (see Problem 2).
+
