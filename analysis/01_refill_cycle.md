@@ -106,3 +106,27 @@ ORDER BY days_past_refill_bucket;
 **Takeaway:** Most At-Risk customers have only just missed their refill date: 55 of 85 (64.7%) are 14 days or less past due, worth about $2,426 in a single next order, roughly 60% of the total $4,065 at stake. Almost all At-Risk customers (83 of 85, or 97.6%) are within 30 days of their refill date, so the rescue window is short and most of these customers are still recoverable.
 *Note: Value is the estimated worth of one additional order (average order value per customer), not lifetime value.*
 
+## 4. Insight,recommendation & limitations
+
+### Insight 1: Most of the base is lost, but the At-Risk group is still recoverable
+- **Finding:** 52.8% of customers have already churned and 21.3% (85 customers) are At-Risk, so about 74% of the base is lost or at risk. However, the At-Risk group is fresh: 55 of 85 (64.7%) are 14 days or less past their refill date, worth about $2,426 in one more order (roughly 60% of the $4,065 at stake), and 97.6% are within 30 days.
+- **Why it matters:** Win-back gets harder the longer a customer stays away. Churned customers sit at an average of 3.69x their refill cycle, while At-Risk customers sit at 1.31x. The cheapest customers to save are the ones who have only just missed their refill.
+- **Recommendation:** Run a win-back campaign for At-Risk customers first, starting with those 14 days or less past due. Prioritize by days past refill so the freshest, highest-value customers are contacted within days, not weeks.
+
+### Insight 2: Reorder timing does not follow the product's refill days
+- **Finding:** Customers reorder after about 40 days (range 32 to 48) whether the product is expected to last 30, 45, or 60 days. 30-day products are reordered about 9.5 days late, and 60-day products about 20 days early.
+- **Why it matters:** Reminders timed to `Expected_Refill_Days` would reach 30-day product customers too early in their buying pattern and 60-day product customers too late. The actual buying rhythm is a better guide than the label on the product.
+- **Recommendation:** Test a reminder sent around day 30 to 35 after an order, just before the typical 32 to 48 day reorder window, and compare it with reminders based on per-product refill days. Measure reorder rate for each version before rolling out.
+
+### Insight 3: Status labels are unreliable between At-Risk and Churned
+- **Finding:** Active customers are cleanly defined (refill ratio of 1.0 or below). But At-Risk (ratio up to 2.17) and Churned (from 1.33) overlap, so customers with a ratio between 1.33 and 2.17 can carry either label.
+- **Why it matters:** If marketing relies on labels alone, similar customers may get different treatment, and some recoverable customers may be written off as churned.
+- **Recommendation:** Segment customers by refill ratio using clear, documented bands instead of the existing labels, and confirm with the data owner how At-Risk and Churned are assigned. Where possible, try non-discount reminders before discount offers, since discount-led acquisition produced low-value customers in Problem 1.
+
+### Limitations
+- The $4,065 figure is the value of **one additional order** (average order value), not lifetime value or confirmed lost revenue. Not every At-Risk customer will return.
+- Status labels come with the dataset and their assignment rule is not documented, so the At-Risk and Churned overlap could not be explained.
+- The reorder gap analysis covers only the 583 reorders of repeat buyers, so it describes customers who came back, not those who left.
+- The reorder gap range (32 to 48 days, almost identical across products) is unusually uniform, a sign of a synthetic dataset. Real data would likely show more variation.
+- There is no data on past reminder campaigns, so recommendations are hypotheses to test, not proven fixes.
+- Days since last order is measured against the 10 November 2026 snapshot date.
