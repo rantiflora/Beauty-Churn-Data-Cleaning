@@ -44,3 +44,28 @@ ORDER BY one_order_value_usd DESC;
 | Active | 104 | 5,752.51 | 0.00 | 26,955.00 |
 | At-Risk (Missed Refill) | 85 | 4,064.65 | 4,064.65 | 14,043.20 |
 **Takeaway:** The value of one more order from all At-Risk and Churned customers is $13,760.15 ($4,064.65 At-Risk plus $9,695.50 Churned). For At-Risk customers, the dataset's revenue-at-risk column matches this measure exactly. For Churned customers it does not: the dataset shows $26,478.80, about 2.7 times the value of one more order ($9,695.50), so adding the dataset's column across both groups ($30,543.45) would give more than double the transparent figure.
+
+
+### Query B: Does the Dataset's Revenue-at-Risk Column Follow a Clear Rule?
+**Goal:** Test the dataset's revenue-at-risk column by expressing it as a multiple of each customer's average order value.
+```sql
+SELECT
+  Customer_Status,
+  Buyer_Type,
+  COUNT(*) AS customers,
+  COUNTIF(Revenue_Lost_or_At_Risk_USD IS NULL) AS missing_values,
+  ROUND(AVG(SAFE_DIVIDE(Revenue_Lost_or_At_Risk_USD, Avg_Order_Value_USD)), 2) AS avg_multiple_of_aov,
+  ROUND(MIN(SAFE_DIVIDE(Revenue_Lost_or_At_Risk_USD, Avg_Order_Value_USD)), 2) AS min_multiple,
+  ROUND(MAX(SAFE_DIVIDE(Revenue_Lost_or_At_Risk_USD, Avg_Order_Value_USD)), 2) AS max_multiple
+FROM beauty_churn.customers_step7
+WHERE Customer_Status != 'Active'
+GROUP BY Customer_Status, Buyer_Type
+ORDER BY Customer_Status, Buyer_Type;
+**How it works:** For each At-Risk or Churned customer, the query divides the dataset's revenue-at-risk value by their average order value. If the column follows a simple rule, this multiple should be constant within a group. `SAFE_DIVIDE` returns NULL instead of an error for the one missing value.
+**Result:**
+| Customer_Status | Buyer_Type | customers | missing_values | avg_multiple_of_aov | min_multiple | max_multiple |
+|---|---|---|---|---|---|---|
+| At-Risk (Missed Refill) | Repeat Buyer (2+ Orders) | 85 | 0 | 1.0 | 1.0 | 1.0 |
+| Churned | One-Time Buyer (1 Order) | 197 | 1 | 2.65 | 0.5 | 7.0 |
+| Churned | Repeat Buyer (2+ Orders) | 14 | 0 | 3.12 | 0.67 | 7.0 |
+**Takeaway:** For At-Risk customers the dataset's revenue-at-risk column follows a clear rule: it equals exactly one average order (1.0x for all 85 customers). For Churned customers there is no constant rule: the column ranges from 0.5x to 7.0x of average order value for both one-time and repeat buyers, averaging 2.65x and 3.12x. Because the churned figures cannot be explained by a documented rule, the dataset column is not used for decisions in this analysis; the transparent measure (one average order) is used instead.
