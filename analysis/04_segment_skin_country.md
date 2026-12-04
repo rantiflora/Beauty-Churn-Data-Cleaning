@@ -45,3 +45,26 @@ ORDER BY pct_churned DESC;
 | VIP Skincare Enthusiast | 77 | 1.3 | 100.0 | 333.6 | 49.8 |
 | Routine Builder | 89 | 0.0 | 100.0 | 141.0 | 24.3 |
 **Takeaway:** Spend is highly concentrated: VIP Skincare Enthusiasts are only about 19% of customers but generate 49.8% of total spend ($333.6 per customer), and almost none of them churn (1.3%). At the other end, Promo Hunters (135 customers, the largest segment) all churned, never reordered, and account for only 10.5% of spend. Together, Promo Hunters and Acne & Active Trialists make up 234 of 400 customers (58.5%) but only about 26% of spend.
+
+### Query B: Churn and Skin Irritation by Skin Concern
+**Goal:** See whether churn differs by skin concern and where irritation-related churn is concentrated.
+```sql
+SELECT
+  Skin_Concern,
+  COUNT(*) AS customers,
+  COUNTIF(Customer_Status = 'Churned') AS churned_customers,
+  ROUND(100 * COUNTIF(Customer_Status = 'Churned') / COUNT(*), 1) AS pct_churned,
+  COUNTIF(Churn_Reason = 'Skin Irritation / Purging Reaction') AS irritation_churn,
+  ROUND(100 * COUNTIF(Churn_Reason = 'Skin Irritation / Purging Reaction') / COUNT(*), 1) AS pct_irritation_of_customers
+FROM beauty_churn.customers_step7
+GROUP BY Skin_Concern
+ORDER BY pct_churned DESC;
+**How it works:** Customers are grouped by skin concern. `COUNTIF` counts churned customers and those whose churn reason is skin irritation, shown as a share of all customers in the group.
+**Result:**
+| Skin_Concern | customers | churned_customers | pct_churned | irritation_churn | pct_irritation_of_customers |
+|---|---|---|---|---|---|
+| Acne & Blemish | 130 | 90 | 69.2 | 47 | 36.2 |
+| Anti-Aging & Fine Lines | 103 | 56 | 54.4 | 29 | 28.2 |
+| Dullness & Dark Spots | 84 | 36 | 42.9 | 0 | 0.0 |
+| Dry & Sensitive Barrier | 83 | 29 | 34.9 | 0 | 0.0 |
+**Takeaway:** Churn varies widely by skin concern, from 69.2% for Acne & Blemish customers down to 34.9% for Dry & Sensitive Barrier customers. All 76 customers who churned citing skin irritation come from just two concerns, Acne & Blemish (47) and Anti-Aging & Fine Lines (29), while the other two concerns have none. If irritation cases are set aside, churn in these two concerns would be about 33.1% and 26.2%, no higher than the other concerns.
