@@ -1,0 +1,47 @@
+# Problem 5: Segment, Skin Concern & Country Differences
+> Simulated stakeholder brief on a synthetic dataset.
+
+## 1. Stakeholder Brief
+**From:** Head of Growth
+**Subject:** Who exactly are we losing?
+Hi,
+We sell to a mix of customers across the US, UK, Australia, and Germany, with very different skin concerns. I keep hearing that "customers are leaving", but I don't know whether it's a certain type of customer, a certain skin concern, or a certain market. Before we plan next quarter's campaigns, I'd like to know where the problem is concentrated, and why those customers leave. Could you dig into this?
+Thanks!
+
+## 2. Business Questions
+| What the stakeholder said | Measurable question |
+|---|---|
+| "A certain type of customer" | Which customer segments churn the most, and how much of total spend do they represent? |
+| "A certain skin concern" | How does churn differ by skin concern, and where is skin irritation concentrated? |
+| "A certain market" | Does churn differ meaningfully between countries? |
+| "Why those customers leave" | What are the churn reasons, and do they differ by segment? |
+### Assumptions
+- **Segment, skin concern, and country** come from the customers table as given. The rule used to assign `Customer_Segment` is not documented, and some segments look defined by behavior (for example, Promo Hunters never reorder), so segment results partly describe the label itself and are less predictive than they appear.
+- **Churned customer:** `Customer_Status = 'Churned'`. At-Risk customers have not churned yet, so churn reasons (Query D) use churned customers only.
+- **Value:** measured by `Total_Lifetime_Spend_USD`.
+- **Small groups:** country groups have 51 to 157 customers, so small differences between countries are treated with caution.
+
+## 3. Analysis
+> Table paths use placeholders (beauty_churn) for privacy.
+### Query A: Churn, Repeat Rate, and Spend by Customer Segment
+**Goal:** Find which segments churn the most and how much value each one carries.
+```sql
+SELECT
+  Customer_Segment,
+  COUNT(*) AS customers,
+  ROUND(100 * COUNTIF(Customer_Status = 'Churned') / COUNT(*), 1) AS pct_churned,
+  ROUND(100 * COUNTIF(Total_Orders > 1) / COUNT(*), 1) AS pct_repeat,
+  ROUND(AVG(Total_Lifetime_Spend_USD), 1) AS avg_lifetime_spend_usd,
+  ROUND(100 * SUM(Total_Lifetime_Spend_USD) / SUM(SUM(Total_Lifetime_Spend_USD)) OVER (), 1) AS pct_of_total_spend
+FROM beauty_churn.customers_step7
+GROUP BY Customer_Segment
+ORDER BY pct_churned DESC;
+**How it works:** Customers are grouped by segment, then churn rate, repeat rate, and average spend are calculated for each group. `SUM(SUM(...)) OVER ()` is a window function that returns total spend across all segments, so each segment's spend can be shown as a share of the total.
+**Result:**
+| Customer_Segment | customers | pct_churned | pct_repeat | avg_lifetime_spend_usd | pct_of_total_spend |
+|---|---|---|---|---|---|
+| Promo Hunter | 135 | 100.0 | 0.0 | 40.2 | 10.5 |
+| Acne & Active Trialist | 99 | 75.8 | 37.4 | 80.2 | 15.4 |
+| VIP Skincare Enthusiast | 77 | 1.3 | 100.0 | 333.6 | 49.8 |
+| Routine Builder | 89 | 0.0 | 100.0 | 141.0 | 24.3 |
+**Takeaway:** Spend is highly concentrated: VIP Skincare Enthusiasts are only about 19% of customers but generate 49.8% of total spend ($333.6 per customer), and almost none of them churn (1.3%). At the other end, Promo Hunters (135 customers, the largest segment) all churned, never reordered, and account for only 10.5% of spend. Together, Promo Hunters and Acne & Active Trialists make up 234 of 400 customers (58.5%) but only about 26% of spend.
