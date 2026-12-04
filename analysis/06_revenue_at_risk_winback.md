@@ -102,3 +102,28 @@ ORDER BY priority_tier;
 | 3. Churned, repeat buyers | 14 | 907.90 | 6.6 | 64.85 | 129.70 |
 | 4. Churned, one-time buyers | 197 | 8,787.60 | 63.9 | 44.61 | 44.61 |
 **Takeaway:** The 85 At-Risk customers (tiers 1 and 2) hold $4,064.65, or 29.5% of the value at stake, and have already proven themselves as buyers, with average lifetime spend of $137.70 to $215.66. The 197 churned one-time buyers (tier 4) make up two thirds of the customers and 63.9% of the value, but each has spent only $44.61 in total, a single order. The 14 churned repeat buyers (tier 3) are a small group with the highest average order value ($64.85).
+
+### Query D: Value of Churned Customers by Churn Reason
+**Goal:** See how much value each churn reason represents, to decide what kind of win-back effort is worthwhile.
+```sql
+SELECT
+  Churn_Reason,
+  COUNT(*) AS churned_customers,
+  ROUND(SUM(Avg_Order_Value_USD), 2) AS one_order_value_usd,
+  ROUND(100 * SUM(Avg_Order_Value_USD) / SUM(SUM(Avg_Order_Value_USD)) OVER (), 1) AS pct_of_value,
+  ROUND(AVG(Avg_Order_Value_USD), 2) AS avg_order_value_usd,
+  ROUND(AVG(Total_Lifetime_Spend_USD), 2) AS avg_lifetime_spend_usd
+FROM beauty_churn.customers_step7
+WHERE Customer_Status = 'Churned'
+GROUP BY Churn_Reason
+ORDER BY one_order_value_usd DESC;
+**How it works:** Only churned customers are kept and grouped by churn reason. For each reason the query counts customers, sums the value of one more order, shows each reason's share of the total, and shows average order value and lifetime spend.
+**Result:**
+| Churn_Reason | churned_customers | one_order_value_usd | pct_of_value | avg_order_value_usd | avg_lifetime_spend_usd |
+|---|---|---|---|---|---|
+| Skin Irritation / Purging Reaction | 76 | 4,261.30 | 44.0 | 56.07 | 68.02 |
+| Competitor Promo / Price Sensitive | 65 | 2,785.50 | 28.7 | 42.85 | 42.85 |
+| Only Bought for Flash Sale Discount | 35 | 1,427.25 | 14.7 | 40.78 | 40.78 |
+| Shipping Cost Too High | 31 | 1,071.75 | 11.1 | 34.57 | 34.57 |
+| Unknown / Unspecified | 4 | 149.70 | 1.5 | 37.42 | 37.42 |
+**Takeaway:** Skin irritation is the single most valuable churn reason: 76 customers (36% of churned customers) hold $4,261.30, or 44.0% of churned value, and they also have the highest average order value ($56.07) and lifetime spend ($68.02). The three commercial reasons together (price and competitor promotions, flash-sale-only buying, and shipping cost) cover 131 customers and 54.5% of the value, but these customers have lower order values ($34.57 to $42.85) and have each made only a single purchase.
