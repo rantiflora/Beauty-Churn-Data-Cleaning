@@ -69,3 +69,36 @@ ORDER BY Customer_Status, Buyer_Type;
 | Churned | One-Time Buyer (1 Order) | 197 | 1 | 2.65 | 0.5 | 7.0 |
 | Churned | Repeat Buyer (2+ Orders) | 14 | 0 | 3.12 | 0.67 | 7.0 |
 **Takeaway:** For At-Risk customers the dataset's revenue-at-risk column follows a clear rule: it equals exactly one average order (1.0x for all 85 customers). For Churned customers there is no constant rule: the column ranges from 0.5x to 7.0x of average order value for both one-time and repeat buyers, averaging 2.65x and 3.12x. Because the churned figures cannot be explained by a documented rule, the dataset column is not used for decisions in this analysis; the transparent measure (one average order) is used instead.
+
+### Query C: Win-Back Priority Tiers
+**Goal:** Rank At-Risk and Churned customers into priority tiers and see how much value sits in each.
+```sql
+SELECT
+  CASE
+    WHEN Customer_Status LIKE 'At-Risk%'
+         AND Days_Since_Last_Order - Expected_Refill_Days <= 14
+      THEN '1. At-Risk, 0-14 days past refill'
+    WHEN Customer_Status LIKE 'At-Risk%'
+      THEN '2. At-Risk, 15+ days past refill'
+    WHEN Customer_Status = 'Churned' AND Total_Orders > 1
+      THEN '3. Churned, repeat buyers'
+    ELSE '4. Churned, one-time buyers'
+  END AS priority_tier,
+  COUNT(*) AS customers,
+  ROUND(SUM(Avg_Order_Value_USD), 2) AS one_order_value_usd,
+  ROUND(100 * SUM(Avg_Order_Value_USD) / SUM(SUM(Avg_Order_Value_USD)) OVER (), 1) AS pct_of_value,
+  ROUND(AVG(Avg_Order_Value_USD), 2) AS avg_order_value_usd,
+  ROUND(AVG(Total_Lifetime_Spend_USD), 2) AS avg_lifetime_spend_usd
+FROM beauty_churn.customers_step7
+WHERE Customer_Status != 'Active'
+GROUP BY priority_tier
+ORDER BY priority_tier;
+**How it works:** `CASE WHEN` assigns each At-Risk or Churned customer to one of four tiers, checked from top to bottom. Customers are then grouped by tier, and the query sums the value of one more order, shows each tier's share of the total (window function `SUM(SUM(...)) OVER ()`), and shows average order value and lifetime spend.
+**Result:**
+| priority_tier | customers | one_order_value_usd | pct_of_value | avg_order_value_usd | avg_lifetime_spend_usd |
+|---|---|---|---|---|---|
+| 1. At-Risk, 0-14 days past refill | 55 | 2,426.47 | 17.6 | 44.12 | 137.70 |
+| 2. At-Risk, 15+ days past refill | 30 | 1,638.18 | 11.9 | 54.61 | 215.66 |
+| 3. Churned, repeat buyers | 14 | 907.90 | 6.6 | 64.85 | 129.70 |
+| 4. Churned, one-time buyers | 197 | 8,787.60 | 63.9 | 44.61 | 44.61 |
+**Takeaway:** The 85 At-Risk customers (tiers 1 and 2) hold $4,064.65, or 29.5% of the value at stake, and have already proven themselves as buyers, with average lifetime spend of $137.70 to $215.66. The 197 churned one-time buyers (tier 4) make up two thirds of the customers and 63.9% of the value, but each has spent only $44.61 in total, a single order. The 14 churned repeat buyers (tier 3) are a small group with the highest average order value ($64.85).
