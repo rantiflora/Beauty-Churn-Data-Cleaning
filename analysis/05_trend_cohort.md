@@ -55,3 +55,42 @@ ORDER BY order_month;
 | 2026-11 | 24 | 0 | 24 | 1,445.50 | 1,014.50 |
 **Takeaway:** Orders grew steadily from 5 in January to a peak of 184 in August, then fell to 169 in September and 76 in October (down 55.0% from September, with revenue down 47.4%). Two things changed at the same time: new-customer orders dropped from 78 in August to 14 in September and then to zero in October and November, and repeat orders fell from 155 in September to 76 in October (down 51.0%). All orders in October and November came from returning customers.
 *Note: November covers only 8 days (to 8 November), so its totals should not be compared directly with full months (see Query B).*
+
+### Query B: Is the Late-Year Drop Real? (Orders per Day)
+**Goal:** Compare months fairly by converting monthly orders into orders per day, so that the partial month of November does not look like a collapse.
+```sql
+WITH monthly AS (
+  SELECT
+    DATE_TRUNC(Order_Date, MONTH) AS month_start,
+    COUNT(*) AS orders
+  FROM beauty_churn.transaction_step4
+  GROUP BY month_start
+),
+bounds AS (
+  SELECT MAX(Order_Date) AS max_date
+  FROM beauty_churn.transaction_step4
+)
+SELECT
+  m.month_start,
+  m.orders,
+  EXTRACT(DAY FROM LEAST(LAST_DAY(m.month_start), b.max_date)) AS days_covered,
+  ROUND(m.orders / EXTRACT(DAY FROM LEAST(LAST_DAY(m.month_start), b.max_date)), 1) AS orders_per_day
+FROM monthly m
+CROSS JOIN bounds b
+ORDER BY m.month_start;
+**How it works:** The first step counts orders per month. The second finds the latest order date in the data. For each month, `days_covered` is the full month length, except for the last month, where it stops at the latest order date (`LEAST` picks whichever comes first). Dividing orders by days covered gives a fair daily rate.
+**Result:**
+| month_start | orders | days_covered | orders_per_day |
+|---|---|---|---|
+| 2026-01-01 | 5 | 31 | 0.2 |
+| 2026-02-01 | 18 | 28 | 0.6 |
+| 2026-03-01 | 48 | 31 | 1.5 |
+| 2026-04-01 | 84 | 30 | 2.8 |
+| 2026-05-01 | 108 | 31 | 3.5 |
+| 2026-06-01 | 114 | 30 | 3.8 |
+| 2026-07-01 | 153 | 31 | 4.9 |
+| 2026-08-01 | 184 | 31 | 5.9 |
+| 2026-09-01 | 169 | 30 | 5.6 |
+| 2026-10-01 | 76 | 31 | 2.5 |
+| 2026-11-01 | 24 | 8 | 3.0 |
+**Takeaway:** The October drop is real. Adjusted for the number of days, the order rate fell from 5.6 per day in September to 2.5 per day in October, a decline of more than half in a full month of data. November's low total (24 orders) is mostly because the month covers only 8 days; at 3.0 orders per day it is slightly above October's rate, although 8 days is too short to call a recovery.
