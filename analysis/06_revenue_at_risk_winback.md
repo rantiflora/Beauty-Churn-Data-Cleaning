@@ -127,3 +127,30 @@ ORDER BY one_order_value_usd DESC;
 | Shipping Cost Too High | 31 | 1,071.75 | 11.1 | 34.57 | 34.57 |
 | Unknown / Unspecified | 4 | 149.70 | 1.5 | 37.42 | 37.42 |
 **Takeaway:** Skin irritation is the single most valuable churn reason: 76 customers (36% of churned customers) hold $4,261.30, or 44.0% of churned value, and they also have the highest average order value ($56.07) and lifetime spend ($68.02). The three commercial reasons together (price and competitor promotions, flash-sale-only buying, and shipping cost) cover 131 customers and 54.5% of the value, but these customers have lower order values ($34.57 to $42.85) and have each made only a single purchase.
+
+## 4. Insights, Recommendations & limitations
+
+### Insight 1: The value at stake is about $13,760, less than half of what the dataset's column suggests
+- **Finding:** The value of one more order from all 296 At-Risk and Churned customers is $13,760.15 ($4,064.65 At-Risk plus $9,695.50 Churned). The dataset's revenue-at-risk column adds up to $30,543.45, more than double. For At-Risk customers the two match exactly, but for Churned customers the dataset figure ($26,478.80) is about 2.7 times the value of one more order and ranges from 0.5x to 7.0x of average order value with no constant rule. A separate check outside SQL suggested that this churned figure grows the longer a customer has been gone, so it assigns the highest values to the customers least likely to return.
+- **Why it matters:** Sizing a win-back budget on the larger figure would overstate the opportunity and push effort toward the hardest customers to recover.
+- **Recommendation:** Use the transparent measure (one average order) to size the win-back budget, and present it as a ceiling, not a forecast, since not every customer will buy again. Ask the data owner or finance to document or correct the revenue-at-risk column before it is used for decisions.
+
+### Insight 2: At-Risk customers are the best first targets
+- **Finding:** The 85 At-Risk customers (tiers 1 and 2) hold $4,064.65, or 29.5% of the value at stake, with average lifetime spend of $137.70 to $215.66 each. The 197 churned one-time buyers hold 63.9% of the value because there are so many of them, but each has spent only $44.61, a single order. The 14 churned repeat buyers are a small group with the highest average order value ($64.85).
+- **Why it matters:** Customer count and value per customer are different things. The biggest pool of value sits with customers who have shown the least loyalty and are furthest past their refill cycle (Problem 2).
+- **Recommendation:** Contact in this order: tier 1 (55 customers, 0 to 14 days past refill) first, then tier 2 (30 customers), then tier 3 with a more personal approach, and tier 4 only with low-cost automated messages. Test a plain refill reminder against a reminder with an offer before defaulting to discounts (see Problem 2), and measure recovery by tier to check whether the priority order holds.
+
+### Insight 3: The churn reason should decide the win-back approach
+- **Finding:** Skin irritation is the most valuable reason among churned customers: 76 customers (36%) hold $4,261.30, or 44.0% of churned value, with the highest average order value ($56.07) and lifetime spend ($68.02). The three commercial reasons (price and competitor promotions, flash-sale-only buying, shipping cost) cover 131 customers and 54.5% of the value, but with lower order values ($34.57 to $42.85) and a single purchase each.
+- **Why it matters:** A discount does not fix a skin reaction, and onboarding guidance does not fix a price problem. Treating all churned customers the same would waste budget on one group and miss the other.
+- **Recommendation:** For irritation churn, lead with a gentle product sample and the gentler starter routine from Problem 3 rather than a discount. For shipping-related churn, test a free-shipping threshold (see Problem 5). Do not chase flash-sale-only customers with deeper discounts, since they are the lowest-value group and left because of the discount itself.
+
+### Limitations
+- The value at stake is one average order per customer. It assumes every contacted customer buys once more, so it is an upper bound, and no win-back results exist to estimate real recovery rates. The priority order rests on the assumption that recently lapsed customers are easier to recover, which is untested.
+- The dataset's revenue-at-risk column has no documented rule and one missing value (CUST-023). The observation that it grows with time since last order comes from a separate check outside SQL.
+- The 14-day cutoff between tiers 1 and 2 is a working threshold, and other cutoffs were not tested.
+- Churn reasons are labels in the dataset, not survey answers, and skin irritation is only a proxy for actual reactions.
+- Days past refill are measured as of 10 November 2026, so the tiers shift every day and the list would need refreshing before use.
+- The dataset appears synthetic, so real-world recovery patterns would likely differ.
+
+---
