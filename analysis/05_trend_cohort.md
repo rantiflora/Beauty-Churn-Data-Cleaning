@@ -94,3 +94,41 @@ ORDER BY m.month_start;
 | 2026-10-01 | 76 | 31 | 2.5 |
 | 2026-11-01 | 24 | 8 | 3.0 |
 **Takeaway:** The October drop is real. Adjusted for the number of days, the order rate fell from 5.6 per day in September to 2.5 per day in October, a decline of more than half in a full month of data. November's low total (24 orders) is mostly because the month covers only 8 days; at 3.0 orders per day it is slightly above October's rate, although 8 days is too short to call a recovery.
+
+### Query C: Cohort Repeat and Churn Rates by First-Order Month
+**Goal:** Check whether customers who joined in later months repeat less or churn more than earlier ones.
+```sql
+WITH first_orders AS (
+  SELECT
+    Customer_ID,
+    DATE_TRUNC(MIN(Order_Date), MONTH) AS cohort_month
+  FROM beauty_churn.transaction_step4
+  GROUP BY Customer_ID
+)
+SELECT
+  f.cohort_month,
+  COUNT(*) AS customers,
+  ROUND(100 * COUNTIF(c.Total_Orders > 1) / COUNT(*), 1) AS pct_repeat,
+  ROUND(100 * COUNTIF(c.Customer_Status = 'Churned') / COUNT(*), 1) AS pct_churned,
+  ROUND(AVG(c.Total_Orders), 1) AS avg_orders
+FROM first_orders f
+JOIN beauty_churn.customers_step7 c
+  ON f.Customer_ID = c.Customer_ID
+GROUP BY f.cohort_month
+ORDER BY f.cohort_month;
+**How it works:** The first step finds each customer's first-order month (their cohort). Customers are then grouped by cohort, and repeat rate, churn rate, and average orders are calculated for each group.
+**Result:**
+**Result:**
+| cohort_month | customers | pct_repeat | pct_churned | avg_orders |
+|---|---|---|---|---|
+| 2026-01-01 | 5 | 100.0 | 0.0 | 7.0 |
+| 2026-02-01 | 15 | 100.0 | 20.0 | 5.7 |
+| 2026-03-01 | 38 | 52.6 | 52.6 | 3.7 |
+| 2026-04-01 | 52 | 40.4 | 67.3 | 2.5 |
+| 2026-05-01 | 65 | 50.8 | 50.8 | 2.7 |
+| 2026-06-01 | 59 | 49.2 | 54.2 | 2.1 |
+| 2026-07-01 | 74 | 48.6 | 54.1 | 2.0 |
+| 2026-08-01 | 78 | 44.9 | 55.1 | 1.5 |
+| 2026-09-01 | 14 | 64.3 | 35.7 | 1.6 |
+**Takeaway:** Customer quality did not deteriorate over time. The six largest cohorts (March to August, 38 to 78 customers each) all show repeat rates between 40.4% and 52.6% and churn between 50.8% and 67.3%, with no steady downward trend. The late-year drop in orders therefore does not appear to come from newer customers being weaker than earlier ones. Average orders per customer fall from 7.0 to 1.5 across cohorts, but this mostly reflects how long each cohort has had to reorder.
+*Note: The January, February, and September cohorts are very small (5, 15, and 14 customers), and September customers have had little time to reorder, so their rates are not comparable with the others.*
