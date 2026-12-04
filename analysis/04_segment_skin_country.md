@@ -90,3 +90,29 @@ ORDER BY pct_churned DESC;
 | United Kingdom | 109 | 52.3 | 50.5 | 129.4 |
 | Germany | 51 | 47.1 | 60.8 | 155.6 |
 **Takeaway:** Country does not explain churn. Churn ranges only from 47.1% (Germany) to 56.6% (Australia), and Australia, the US, and the UK sit within about 4 points of each other. Germany looks slightly better on churn, repeat rate (60.8%), and spend ($155.6), but it is the smallest group (51 customers). A simple chi-square test on churn by country found no statistically significant difference (p of about 0.76).
+
+### Query D: Churn Reasons by Segment
+**Goal:** Understand why churned customers leave and whether the reason depends on the segment.
+```sql
+SELECT
+  Customer_Segment,
+  Churn_Reason,
+  COUNT(*) AS churned_customers,
+  ROUND(100 * COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY Customer_Segment), 1) AS pct_of_segment_churn
+FROM beauty_churn.customers_step7
+WHERE Customer_Status = 'Churned'
+GROUP BY Customer_Segment, Churn_Reason
+ORDER BY Customer_Segment, churned_customers DESC;
+**How it works:** Only churned customers are kept. They are grouped by segment and churn reason. `SUM(COUNT(*)) OVER (PARTITION BY Customer_Segment)` totals the churned customers inside each segment, so each reason can be shown as a share of its own segment's churn.
+**Result*
+| Customer_Segment | Churn_Reason | churned_customers | pct_of_segment_churn |
+|---|---|---|---|
+| Acne & Active Trialist | Skin Irritation / Purging Reaction | 74 | 98.7 |
+| Acne & Active Trialist | Unknown / Unspecified | 1 | 1.3 |
+| Promo Hunter | Competitor Promo / Price Sensitive | 65 | 48.1 |
+| Promo Hunter | Only Bought for Flash Sale Discount | 35 | 25.9 |
+| Promo Hunter | Shipping Cost Too High | 31 | 23.0 |
+| Promo Hunter | Unknown / Unspecified | 3 | 2.2 |
+| Promo Hunter | Skin Irritation / Purging Reaction | 1 | 0.7 |
+| VIP Skincare Enthusiast | Skin Irritation / Purging Reaction | 1 | 100.0 |
+**Takeaway:** Churn comes from two very different causes. Acne & Active Trialists leave almost entirely because of skin irritation (74 of 75 churned, or 98.7%), which is a product problem. Promo Hunters leave for commercial reasons: competitor promotions and price sensitivity (48.1%), buying only for the flash-sale discount (25.9%), and shipping cost (23.0%), together 97.0% of their churn (131 of 135). Skin irritation accounts for almost none of the Promo Hunter churn (1 customer).
