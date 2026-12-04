@@ -170,3 +170,28 @@ ORDER BY f.cohort_month;
 | 2026-08-01 | 78 | 33 | 25 | 15 | 5 | 42.3 |
 | 2026-09-01 | 14 | 3 | 6 | 3 | 2 | 21.4 |
 **Takeaway:** New-customer acquisition grew from 5 customers in January to 78 in August, then collapsed to 14 in September (down 82%), and no new customers appear in October or November. The collapse hit every channel at once: TikTok fell from 33 to 3, Instagram Ads from 25 to 6, Organic & Derma Quiz from 15 to 3, and Friend Referral from 5 to 2. Between March and August the channel mix was stable, with TikTok bringing 31.6% to 42.3% of new customers each month.
+
+## 4. Insights  Recommendations & limitations
+
+### Insight 1: The drop is real, and it has two parts
+- **Finding:** Adjusted for the number of days, the order rate fell from 5.6 per day in September to 2.5 per day in October, a decline of more than half. Monthly revenue fell from $8,623.65 to $4,537.50 (down 47.4%) and profit from $6,008.65 to $3,177.50 (down 47.1%). Two things happened together: new-customer orders went from 78 in August to 14 in September and zero afterward, and repeat orders fell from 155 in September to 76 in October. November's low total is mostly because the month covers only 8 days.
+- **Why it matters:** Comparing raw monthly totals would overstate the drop in November and hide that the problem has two separate causes, a stalled supply of new customers and fewer returning customers.
+- **Recommendation:** Report trends to leadership as orders per day, split into new versus repeat customers, rather than raw monthly totals. Treat acquisition and retention as two separate problems with separate owners and fixes.
+
+### Insight 2: New-customer acquisition stopped across every channel
+- **Finding:** New customers per month grew from 5 in January to 78 in August, fell to 14 in September, and no new customers appear in October or November. All four channels dropped together between August and September: TikTok from 33 to 3, Instagram Ads from 25 to 6, Organic & Derma Quiz from 15 to 3, and Friend Referral from 5 to 2.
+- **Why it matters:** With no new customers, orders depend entirely on returning customers, and this base shrinks over time because about half of customers never reorder (Problem 1). Organic and referral channels falling at the same time as paid channels points to something broader than one campaign decision.
+- **Recommendation:** First confirm with the stakeholder or data owner whether acquisition was really paused or whether new customers stopped being recorded after 30 September. If it was a real pause, restart acquisition with quality in mind: favor Organic & Derma Quiz and Friend Referral and avoid rebuilding volume through deep flash-sale discounts (see Problem 1).
+
+### Insight 3: Customer quality did not decline, so the base is shrinking from missing inflow and steady churn
+- **Finding:** The six largest cohorts (March to August, 38 to 78 customers each) have repeat rates of 40.4% to 52.6% and churn of 50.8% to 67.3%, with no steady downward trend. The channel mix of new customers was also stable from March to August (TikTok at 31.6% to 42.3%).
+- **Why it matters:** The late-year drop does not come from newer customers being weaker. It comes from fewer new customers and the same steady rate of churn among existing ones.
+- **Recommendation:** Pair restarting acquisition with the retention actions from earlier problems: reminder timing (Problem 2), gentler onboarding for active products (Problem 3), and getting customers to a second and third order (Problem 4). Track three metrics monthly: orders per day, the new versus repeat split, and repeat rate by cohort.
+
+### Limitations
+- November covers only 8 days, so it is not possible to say whether the order rate has recovered.
+- The data cannot show why new customers stopped: either acquisition paused or recording ended. There is no marketing spend or campaign data to check.
+- Recent cohorts have had less time to reorder, so their repeat and churn rates are not fully comparable with older cohorts. The January, February, and September cohorts are very small (5, 15, and 14 customers).
+- With only about 10 months of data and no prior year, seasonal effects cannot be separated from real change.
+- Churn status comes from labels in the dataset without a documented rule (see Problem 2).
+- The smooth growth followed by an abrupt stop in new customers suggests a synthetic dataset, so real-world patterns would likely look less clean.
