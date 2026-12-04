@@ -132,3 +132,41 @@ ORDER BY f.cohort_month;
 | 2026-09-01 | 14 | 64.3 | 35.7 | 1.6 |
 **Takeaway:** Customer quality did not deteriorate over time. The six largest cohorts (March to August, 38 to 78 customers each) all show repeat rates between 40.4% and 52.6% and churn between 50.8% and 67.3%, with no steady downward trend. The late-year drop in orders therefore does not appear to come from newer customers being weaker than earlier ones. Average orders per customer fall from 7.0 to 1.5 across cohorts, but this mostly reflects how long each cohort has had to reorder.
 *Note: The January, February, and September cohorts are very small (5, 15, and 14 customers), and September customers have had little time to reorder, so their rates are not comparable with the others.*
+
+### Query D: New Customers and Channel Mix by Month
+**Goal:** Check whether new-customer acquisition slowed down and whether the mix of channels changed.
+```sql
+WITH first_orders AS (
+  SELECT
+    Customer_ID,
+    DATE_TRUNC(MIN(Order_Date), MONTH) AS cohort_month
+  FROM beauty_churn.transaction_step4
+  GROUP BY Customer_ID
+)
+SELECT
+  f.cohort_month,
+  COUNT(*) AS new_customers,
+  COUNTIF(c.Acquisition_Channel = 'TikTok Flash Sale') AS tiktok_customers,
+  COUNTIF(c.Acquisition_Channel = 'Instagram Ads') AS instagram_customers,
+  COUNTIF(c.Acquisition_Channel = 'Organic & Derma Quiz') AS organic_customers,
+  COUNTIF(c.Acquisition_Channel = 'Friend Referral') AS referral_customers,
+  ROUND(100 * COUNTIF(c.Acquisition_Channel = 'TikTok Flash Sale') / COUNT(*), 1) AS pct_tiktok
+FROM first_orders f
+JOIN beauty_churn.customers_step7 c
+  ON f.Customer_ID = c.Customer_ID
+GROUP BY f.cohort_month
+ORDER BY f.cohort_month;
+**How it works:** Customers are grouped by their first-order month, and `COUNTIF` counts how many came from each channel. The last column shows the TikTok share of each month's new customers.
+**Result:*
+| cohort_month | new_customers | tiktok_customers | instagram_customers | organic_customers | referral_customers | pct_tiktok |
+|---|---|---|---|---|---|---|
+| 2026-01-01 | 5 | 0 | 2 | 2 | 1 | 0.0 |
+| 2026-02-01 | 15 | 1 | 3 | 7 | 4 | 6.7 |
+| 2026-03-01 | 38 | 12 | 11 | 11 | 4 | 31.6 |
+| 2026-04-01 | 52 | 21 | 17 | 12 | 2 | 40.4 |
+| 2026-05-01 | 65 | 22 | 16 | 19 | 8 | 33.8 |
+| 2026-06-01 | 59 | 22 | 24 | 9 | 4 | 37.3 |
+| 2026-07-01 | 74 | 27 | 23 | 19 | 5 | 36.5 |
+| 2026-08-01 | 78 | 33 | 25 | 15 | 5 | 42.3 |
+| 2026-09-01 | 14 | 3 | 6 | 3 | 2 | 21.4 |
+**Takeaway:** New-customer acquisition grew from 5 customers in January to 78 in August, then collapsed to 14 in September (down 82%), and no new customers appear in October or November. The collapse hit every channel at once: TikTok fell from 33 to 3, Instagram Ads from 25 to 6, Organic & Derma Quiz from 15 to 3, and Friend Referral from 5 to 2. Between March and August the channel mix was stable, with TikTok bringing 31.6% to 42.3% of new customers each month.
