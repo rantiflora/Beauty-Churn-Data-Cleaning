@@ -68,3 +68,25 @@ ORDER BY pct_churned DESC;
 | Dullness & Dark Spots | 84 | 36 | 42.9 | 0 | 0.0 |
 | Dry & Sensitive Barrier | 83 | 29 | 34.9 | 0 | 0.0 |
 **Takeaway:** Churn varies widely by skin concern, from 69.2% for Acne & Blemish customers down to 34.9% for Dry & Sensitive Barrier customers. All 76 customers who churned citing skin irritation come from just two concerns, Acne & Blemish (47) and Anti-Aging & Fine Lines (29), while the other two concerns have none. If irritation cases are set aside, churn in these two concerns would be about 33.1% and 26.2%, no higher than the other concerns.
+
+### Query C: Churn and Spend by Country
+**Goal:** Check whether any country stands out in churn, repeat rate, or spend.
+```sql
+SELECT
+  Country,
+  COUNT(*) AS customers,
+  ROUND(100 * COUNTIF(Customer_Status = 'Churned') / COUNT(*), 1) AS pct_churned,
+  ROUND(100 * COUNTIF(Total_Orders > 1) / COUNT(*), 1) AS pct_repeat,
+  ROUND(AVG(Total_Lifetime_Spend_USD), 1) AS avg_lifetime_spend_usd
+FROM beauty_churn.customers_step7
+GROUP BY Country
+ORDER BY pct_churned DESC;
+**How it works:** Customers are grouped by country, and the same churn, repeat, and spend measures are calculated for each, sorted from highest to lowest churn.
+**Result:**
+| Country | customers | pct_churned | pct_repeat | avg_lifetime_spend_usd |
+|---|---|---|---|---|
+| Australia | 83 | 56.6 | 48.2 | 116.7 |
+| United States | 157 | 52.9 | 49.0 | 126.6 |
+| United Kingdom | 109 | 52.3 | 50.5 | 129.4 |
+| Germany | 51 | 47.1 | 60.8 | 155.6 |
+**Takeaway:** Country does not explain churn. Churn ranges only from 47.1% (Germany) to 56.6% (Australia), and Australia, the US, and the UK sit within about 4 points of each other. Germany looks slightly better on churn, repeat rate (60.8%), and spend ($155.6), but it is the smallest group (51 customers). A simple chi-square test on churn by country found no statistically significant difference (p of about 0.76).
