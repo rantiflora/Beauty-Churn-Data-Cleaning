@@ -90,6 +90,29 @@ ORDER BY pct_churned DESC;
 | United Kingdom | 109 | 52.3 | 50.5 | 129.4 |
 | Germany | 51 | 47.1 | 60.8 | 155.6 |
 **Takeaway:** Country does not explain churn. Churn ranges only from 47.1% (Germany) to 56.6% (Australia), and Australia, the US, and the UK sit within about 4 points of each other. Germany looks slightly better on churn, repeat rate (60.8%), and spend ($155.6), but it is the smallest group (51 customers). A simple chi-square test on churn by country found no statistically significant difference (p of about 0.76).
+**Method note:** The chi-square test of independence (churned vs not churned, by country) was run outside SQL in Python with `scipy`. The input counts come from this query:
+```sql
+SELECT
+  Country,
+  COUNTIF(Customer_Status = 'Churned') AS churned,
+  COUNTIF(Customer_Status != 'Churned') AS not_churned
+FROM beauty_churn.customers_step7
+GROUP BY Country
+ORDER BY Country;
+```
+```python
+from scipy.stats import chi2_contingency
+# [churned, not churned] per country
+table = [
+    [47, 36],  # Australia
+    [24, 27],  # Germany
+    [57, 52],  # United Kingdom
+    [83, 74],  # United States
+]
+chi2, p, dof, expected = chi2_contingency(table)
+print(round(chi2, 2), dof, round(p, 2))  # 1.17 3 0.76
+```
+**Result:** chi-square = 1.17, 3 degrees of freedom, p = 0.76. Since p is well above 0.05, churn differences between countries are not statistically significant.
 
 
 ### Query D: Churn Reasons by Segment
