@@ -1,4 +1,4 @@
-## 4.Problem 4: refill cycle
+## Problem 4: refill cycle
 > Table paths use placeholders (beauty_churn.customers_step7) for privacy.
 
 ### Query A: Customer Status Distribution
