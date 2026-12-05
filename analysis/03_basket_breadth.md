@@ -1,4 +1,4 @@
-# Problem 4: Basket Breadth (Routine Depth)
+# Problem 3: Basket Breadth (Routine Depth)
 > Simulated stakeholder brief on a synthetic dataset.
 
 ## 1. Stakeholder Brief
