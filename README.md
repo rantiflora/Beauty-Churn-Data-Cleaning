@@ -1,10 +1,70 @@
 # Beauty-e commerce-churn-analysis
 Why do beauty customers stop buying, and which ones are worth winning back?
 This project cleans three dirty tables (products, transactions, customers) and
-analyzes 7 business problems in SQL (BigQuery). The key finding: [MAIN FINDING
-WITH A NUMBER, e.g. "X% of customers never buy a second time, and most of them
-come from channel Y"]. The analysis ends with [NUMBER] actionable
-recommendations and a Power BI dashboard.
+analyzes 7 business problems in SQL (BigQuery). The key finding: 49.3% of
+customers bought only once, and the damage starts at the first purchase:
+customers whose first product was a high-strength active churned at 83.1%,
+versus 29.5% for those who started with a gentle product. The analysis ends
+with 5 prioritized recommendations and a Power BI dashboard.
+
+## Key Findings
+1. **Half of customers never return, and channel volume is not channel
+   quality.** 49.3% (197 of 400) bought only once and 52.8% have churned.
+   TikTok Flash Sale brings the most customers (141) but has the lowest repeat
+   rate (12.8%) and profit per customer ($33.79, with an 18.2% discount rate).
+   Friend Referral earns $177.24 per customer, about 5x more (small group: 35).
+2. **Customers reorder after about 40 days, whatever the product's refill
+   cycle.** At-Risk customers are still recoverable: 55 of 85 are within 14
+   days of their refill date, worth about $2,426 in one more order.
+3. **High-strength first products drive churn through skin irritation.**
+   Starting with a high-strength active means 83.1% churn vs 29.5% for gentle
+   starters. All 76 customers who churned citing irritation started with one.
+   Margins are the same across products (64.7% to 70.0%), so this is a
+   retention problem, not a margin problem.
+4. **Buying more categories looks powerful, but it is mostly an order-count
+   effect.** At equal order counts, the churn gap between 1 and 2 categories
+   disappears (23.5% vs 24.4% at 2 orders).
+5. **Value is concentrated, and the two problem segments leave for different
+   reasons.** VIP customers are 19% of the base but 49.8% of spend. Promo
+   Hunters (all churned) leave for commercial reasons (97.0%), while Acne &
+   Active Trialists leave because of skin irritation (98.7%). Country does not
+   explain churn (47.1% to 56.6%, no significant difference).
+6. **The late-year drop is real, and it has two causes.** Orders per day fell
+   from 5.6 (September) to 2.5 (October). New customers fell from 78 in August
+   to 14 in September and zero afterward, while cohort quality stayed stable.
+7. **The dataset's "revenue at risk" is overstated.** One more order from all
+   At-Risk and Churned customers is worth $13,760, not the $30,543 in the
+   dataset column. Skin irritation alone accounts for 44.0% of churned value.
+
+   ## Top Recommendations
+1. **Shift acquisition budget toward quality.** Stop treating deep-discount
+   acquisition as growth; test a free-shipping threshold instead of more
+   discounts, and scale Organic & Derma Quiz and a Friend Referral reward.
+   Judge channels by profit per customer and repeat rate, not customer count.
+2. **Change how new customers meet active products.** Lead with gentle entry
+   products (PROD-06, PROD-02, PROD-04, PROD-01), introduce high-strength
+   actives after the second order, and add usage guidance. A/B test against
+   the current approach.
+3. **Protect high-value customers and win back in priority order.** Flag
+   high-value customers who pass their refill date, contact At-Risk customers
+   0-14 days past refill first, and match the offer to the churn reason (for
+   example, a gentle sample for irritation churn, not a discount).
+4. **Test reminders at day 30-35 after an order** and focus retention on
+   getting customers to a third order.
+5. **Fix the inflow and the reporting.** Confirm why new-customer acquisition
+   stopped after September, build retention campaigns around skin concern
+   (not country), report trends as orders per day (new vs repeat), and get the
+   revenue-at-risk column documented before using it.
+
+   ## Limitations
+- The dataset is synthetic, so patterns are cleaner than real data.
+- Profit excludes marketing costs, and "value at stake" is one average order
+  per customer, so it is an upper bound, not a forecast.
+- Churn status, churn reasons, and customer segments are dataset labels without
+  documented rules. Segments look partly defined by behavior, and skin
+  irritation is a proxy, not confirmed reactions.
+- Findings are associations, not proven causes, and product-level samples are
+  small (12 to 33 customers per first product).
 
 ## Tools
 
