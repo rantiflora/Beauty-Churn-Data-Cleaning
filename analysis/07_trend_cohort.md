@@ -1,4 +1,4 @@
-# Problem 6: Monthly Trend & Cohort Retention
+# Problem 7: Monthly Trend & Cohort Retention
 > Simulated stakeholder brief on a synthetic dataset.
 
 ## 1. Stakeholder Brief
