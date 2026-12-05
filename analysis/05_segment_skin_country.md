@@ -25,7 +25,7 @@ Thanks!
 > Table paths use placeholders (beauty_churn) for privacy.
 ### Query A: Churn, Repeat Rate, and Spend by Customer Segment
 **Goal:** Find which segments churn the most and how much value each one carries.
-```sql
+SQL
 SELECT
   Customer_Segment,
   COUNT(*) AS customers,
@@ -45,10 +45,10 @@ ORDER BY pct_churned DESC;
 | VIP Skincare Enthusiast | 77 | 1.3 | 100.0 | 333.6 | 49.8 |
 | Routine Builder | 89 | 0.0 | 100.0 | 141.0 | 24.3 |
 **Takeaway:** Spend is highly concentrated: VIP Skincare Enthusiasts are only about 19% of customers but generate 49.8% of total spend ($333.6 per customer), and almost none of them churn (1.3%). At the other end, Promo Hunters (135 customers, the largest segment) all churned, never reordered, and account for only 10.5% of spend. Together, Promo Hunters and Acne & Active Trialists make up 234 of 400 customers (58.5%) but only about 26% of spend.
+*Note: Segment labels appear to be defined partly by behavior (for example, Promo Hunters never reorder), so these results describe the segments rather than predict who will churn.*
 
 ### Query B: Churn and Skin Irritation by Skin Concern
 **Goal:** See whether churn differs by skin concern and where irritation-related churn is concentrated.
-```sql
 SELECT
   Skin_Concern,
   COUNT(*) AS customers,
@@ -91,6 +91,7 @@ ORDER BY pct_churned DESC;
 | Germany | 51 | 47.1 | 60.8 | 155.6 |
 **Takeaway:** Country does not explain churn. Churn ranges only from 47.1% (Germany) to 56.6% (Australia), and Australia, the US, and the UK sit within about 4 points of each other. Germany looks slightly better on churn, repeat rate (60.8%), and spend ($155.6), but it is the smallest group (51 customers). A simple chi-square test on churn by country found no statistically significant difference (p of about 0.76).
 
+
 ### Query D: Churn Reasons by Segment
 **Goal:** Understand why churned customers leave and whether the reason depends on the segment.
 ```sql
@@ -104,7 +105,7 @@ WHERE Customer_Status = 'Churned'
 GROUP BY Customer_Segment, Churn_Reason
 ORDER BY Customer_Segment, churned_customers DESC;
 **How it works:** Only churned customers are kept. They are grouped by segment and churn reason. `SUM(COUNT(*)) OVER (PARTITION BY Customer_Segment)` totals the churned customers inside each segment, so each reason can be shown as a share of its own segment's churn.
-**Result*
+**Result:**
 | Customer_Segment | Churn_Reason | churned_customers | pct_of_segment_churn |
 |---|---|---|---|
 | Acne & Active Trialist | Skin Irritation / Purging Reaction | 74 | 98.7 |
@@ -117,8 +118,7 @@ ORDER BY Customer_Segment, churned_customers DESC;
 | VIP Skincare Enthusiast | Skin Irritation / Purging Reaction | 1 | 100.0 |
 **Takeaway:** Churn comes from two very different causes. Acne & Active Trialists leave almost entirely because of skin irritation (74 of 75 churned, or 98.7%), which is a product problem. Promo Hunters leave for commercial reasons: competitor promotions and price sensitivity (48.1%), buying only for the flash-sale discount (25.9%), and shipping cost (23.0%), together 97.0% of their churn (131 of 135). Skin irritation accounts for almost none of the Promo Hunter churn (1 customer).
 
-## 4. Insights Recommendations & limitations 
-
+## 4. Insights  Recommendations & limitations
 ### Insight 1: Half of all spend comes from about 19% of customers, and they almost never leave
 - **Finding:** VIP Skincare Enthusiasts are only about 19% of customers (77 of 400) but generate 49.8% of total spend, at $333.6 per customer, and just 1.3% have churned. Promo Hunters, the largest segment (135 customers), generate only 10.5% of spend at $40.2 per customer.
 - **Why it matters:** One lost VIP costs about 8 times more than one lost Promo Hunter. Retention effort should follow customer value, not customer count.
@@ -131,7 +131,7 @@ ORDER BY Customer_Segment, churned_customers DESC;
 
 ### Insight 3: Skin concern explains churn through irritation, while country does not
 - **Finding:** Churn ranges from 69.2% (Acne & Blemish) to 34.9% (Dry & Sensitive Barrier). All 76 irritation-related churns come from Acne & Blemish (47) and Anti-Aging (29) customers; if they are set aside, churn in those two concerns falls to about 33.1% and 26.2%. By country, churn only ranges from 47.1% to 56.6%, and a simple chi-square test found no significant difference (p of about 0.76).
-- **Why it matters:** Differences in churn follow what customers are trying to treat and which products they buy, not where they live. Country-specific retention campaigns would add cost without addressing the cause.
+- **Why it matters:** Differences in churn line up with skin concern and irritation cases, not with where customers live. Country-specific retention campaigns would add cost without addressing the pattern we can see.
 - **Recommendation:** Organize retention campaigns around skin concern, with the most care for Acne & Blemish and Anti-Aging customers. Do not build separate campaigns by country for now, and recheck country when there are more customers, since Germany has only 51.
 
 ### Limitations
@@ -141,3 +141,6 @@ ORDER BY Customer_Segment, churned_customers DESC;
 - Country groups are small (51 to 157 customers), so differences between countries could not be established, and the country spend gap was not tested.
 - Spend is lifetime spend, so customers who joined earlier had more time to spend, and it does not include marketing costs.
 - The data appears synthetic, so real-world patterns would likely be less clear-cut.
+
+  
+
