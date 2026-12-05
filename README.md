@@ -36,7 +36,7 @@ with 5 prioritized recommendations and a Power BI dashboard.
    At-Risk and Churned customers is worth $13,760, not the $30,543 in the
    dataset column. Skin irritation alone accounts for 44.0% of churned value.
 
-   ## Top Recommendations
+## Top Recommendations
 1. **Shift acquisition budget toward quality.** Stop treating deep-discount
    acquisition as growth; test a free-shipping threshold instead of more
    discounts, and scale Organic & Derma Quiz and a Friend Referral reward.
@@ -56,7 +56,7 @@ with 5 prioritized recommendations and a Power BI dashboard.
    (not country), report trends as orders per day (new vs repeat), and get the
    revenue-at-risk column documented before using it.
 
-   ## Limitations
+## Limitations
 - The dataset is synthetic, so patterns are cleaner than real data.
 - Profit excludes marketing costs, and "value at stake" is one average order
   per customer, so it is an upper bound, not a forecast.
