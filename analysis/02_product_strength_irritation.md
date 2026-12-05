@@ -1,4 +1,4 @@
-# Problem 3: High-Strength Actives, Skin Irritation & Product Profitability
+# Problem 2: High-Strength Actives, Skin Irritation & Product Profitability
 > Simulated stakeholder brief on a synthetic dataset.
 
 ## 1. Stakeholder Brief
