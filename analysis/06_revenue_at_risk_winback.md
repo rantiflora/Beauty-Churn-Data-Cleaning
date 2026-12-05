@@ -128,6 +128,23 @@ ORDER BY one_order_value_usd DESC;
 | Unknown / Unspecified | 4 | 149.70 | 1.5 | 37.42 | 37.42 |
 **Takeaway:** Skin irritation is the single most valuable churn reason: 76 customers (36% of churned customers) hold $4,261.30, or 44.0% of churned value, and they also have the highest average order value ($56.07) and lifetime spend ($68.02). The three commercial reasons together (price and competitor promotions, flash-sale-only buying, and shipping cost) cover 131 customers and 54.5% of the value, but these customers have lower order values ($34.57 to $42.85) and have each made only a single purchase.
 
+### Query E: Does the Dataset's Churned Revenue-at-Risk Grow with Time Away?
+**Goal:** Test whether the dataset's revenue-at-risk figure for churned customers rises the longer a customer has been gone.
+```sql
+SELECT
+  ROUND(CORR(Days_Since_Last_Order,
+             SAFE_DIVIDE(Revenue_Lost_or_At_Risk_USD, Avg_Order_Value_USD)), 2) AS corr_days_vs_multiple
+FROM beauty_churn.customers_step7
+WHERE Customer_Status = 'Churned';
+```
+**How it works:** `CORR` measures how strongly two values move together, from -1 (opposite directions) through 0 (no relationship) to 1 (move together). Here it compares days since last order with the revenue-at-risk multiple (the dataset value divided by average order value), for churned customers only.
+**Result:**
+| corr_days_vs_multiple |
+|---|
+| 0.84 |
+**Takeaway:** The correlation is 0.84, a strong positive relationship: the longer a churned customer has been gone, the higher the dataset's revenue-at-risk figure. This explains why the churned total ($26,478.80) is so much larger than one average order, and it means the column gives its highest values to the customers who have been away longest and are the least likely to return.
+
+
 ## 4. Insights, Recommendations & limitations
 
 ### Insight 1: The value at stake is about $13,760, less than half of what the dataset's column suggests
