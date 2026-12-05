@@ -98,27 +98,22 @@ ORDER BY c.Total_Orders, b.categories_bought;
 
 ### Query C: Do Customers Stay in the Same Category on Their Second Order?
 **Goal:** Measure how often a second order moves into a category the customer has not bought before.
-```sql
-WITH customer_breadth AS (
+WITH ranked AS (
   SELECT
     Customer_ID,
-    COUNT(DISTINCT Product_Category) AS categories_bought
+    Order_Sequence,
+    Product_Category,
+    FIRST_VALUE(Product_Category) OVER (
+      PARTITION BY Customer_ID ORDER BY Order_Sequence
+    ) AS first_category
   FROM beauty_churn.transaction_step4
-  GROUP BY Customer_ID
 )
 SELECT
-  c.Total_Orders,
-  b.categories_bought,
-  COUNT(*) AS customers,
-  COUNTIF(c.Customer_Status = 'Churned') AS churned_customers,
-  ROUND(100 * COUNTIF(c.Customer_Status = 'Churned') / COUNT(*), 1) AS pct_churned,
-  ROUND(AVG(c.Total_Lifetime_Spend_USD), 1) AS avg_lifetime_spend_usd
-FROM customer_breadth b
-JOIN beauty_churn.customers_step7 c
-  ON b.Customer_ID = c.Customer_ID
-WHERE c.Total_Orders BETWEEN 2 AND 4
-GROUP BY c.Total_Orders, b.categories_bought
-ORDER BY c.Total_Orders, b.categories_bought;
+  COUNT(*) AS second_orders,
+  COUNTIF(Product_Category != first_category) AS new_category_orders,
+  ROUND(100 * COUNTIF(Product_Category != first_category) / COUNT(*), 1) AS pct_new_category
+FROM ranked
+WHERE Order_Sequence = 2;
 **How it works:** `FIRST_VALUE()` is a window function that attaches each customer's first-order category to all of their orders. The query then keeps only second orders and counts how many are in a different category from the first.
 **Result:**
 | second_orders | new_category_orders | pct_new_category |
