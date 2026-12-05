@@ -95,6 +95,8 @@ sql/
   ## Data Cleaning Decisions
 
 Cases where values were changed or flagged, each with its evidence.
+<details>
+<summary>Show cleaning decisions</summary>
 
 ### 1. Flagged Record in Customers
 
