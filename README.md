@@ -130,3 +130,4 @@ These are the customer values that were actually changed because they would dist
 | CUST-006 | Revenue_Lost_or_At_Risk_USD | -450.00 | 0 | Active customer, so nothing is lost or at risk |
 
 Days since last order are calculated from the dataset reference date, 2026-11-10.
+</details>
