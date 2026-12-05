@@ -83,13 +83,18 @@ GROUP BY c.Total_Orders, b.categories_bought
 ORDER BY c.Total_Orders, b.categories_bought;
 **How it works:** Customers are compared only against others with the same number of orders (2, 3, or 4). If breadth really matters, churn and spend should still differ between 1, 2, and 3 categories within the same order count. One-time buyers are excluded because they can only have one category.
 **Result:**
-| categories_bought | customers | churned_customers | pct_churned | pct_repeat | avg_orders | avg_lifetime_spend_usd |
-|---|---|---|---|---|---|---|
-| 1 | 223 | 201 | 90.1 | 11.7 | 1.2 | 52.9 |
-| 2 | 82 | 10 | 12.2 | 100.0 | 3.1 | 168.8 |
-| 3 | 67 | 0 | 0.0 | 100.0 | 4.6 | 255.4 |
-| 4 | 28 | 0 | 0.0 | 100.0 | 5.8 | 316.4 |
-**Takeaway:** More than half of all customers (223 of 400, or 55.8%) bought from only one category, and 90.1% of them churned. Customers who bought 2 categories churned at 12.2%, and none of those who bought 3 or 4 categories churned. Average lifetime spend rises from $52.9 (1 category) to $316.4 (4 categories), about 6x. However, the average number of orders rises at the same time (1.2 to 5.8), so breadth and order count move together and this comparison alone cannot show that breadth itself keeps customers.
+| Total_Orders | categories_bought | customers | churned_customers | pct_churned | avg_lifetime_spend_usd |
+|---|---|---|---|---|---|
+| 2 | 1 | 17 | 4 | 23.5 | 97.1 |
+| 2 | 2 | 41 | 10 | 24.4 | 99.8 |
+| 3 | 1 | 8 | 0 | 0.0 | 151.4 |
+| 3 | 2 | 19 | 0 | 0.0 | 155.7 |
+| 3 | 3 | 14 | 0 | 0.0 | 153.2 |
+| 4 | 1 | 1 | 0 | 0.0 | 135.5 |
+| 4 | 2 | 9 | 0 | 0.0 | 228.2 |
+| 4 | 3 | 24 | 0 | 0.0 | 185.8 |
+| 4 | 4 | 5 | 0 | 0.0 | 188.9 |
+**Takeaway:** Once customers are compared at the same number of orders, the effect of breadth largely disappears. With 2 orders, churn is 23.5% for 1-category customers vs 24.4% for 2-category customers, and average lifetime spend is $97.1 vs $99.8. With 3 orders, nobody churned in any group, and spend is almost identical ($151.4 to $155.7). At 4 orders the groups are too small to compare (1 to 24 customers). Breadth looked powerful in Query A mostly because customers who order more automatically cover more categories.
 
 ### Query C: Do Customers Stay in the Same Category on Their Second Order?
 **Goal:** Measure how often a second order moves into a category the customer has not bought before.
