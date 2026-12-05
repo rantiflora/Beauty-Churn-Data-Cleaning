@@ -1,7 +1,10 @@
-# Beauty-Churn-Data-Cleaning
-SQL data cleaning project on a beauty e-commerce churn dataset, built with Google BigQuery.
-The goal is to find the problem and turn three dirty tables (products, transactions, customers) into
-clean, validated tables that are ready for churn analysis.
+# Beauty-e commerce-churn-analysis
+Why do beauty customers stop buying, and which ones are worth winning back?
+This project cleans three dirty tables (products, transactions, customers) and
+analyzes 7 business problems in SQL (BigQuery). The key finding: [MAIN FINDING
+WITH A NUMBER, e.g. "X% of customers never buy a second time, and most of them
+come from channel Y"]. The analysis ends with [NUMBER] actionable
+recommendations and a Power BI dashboard.
 
 ## Tools
 
