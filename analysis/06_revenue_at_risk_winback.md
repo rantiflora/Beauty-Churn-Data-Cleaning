@@ -148,7 +148,7 @@ WHERE Customer_Status = 'Churned';
 ## 4. Insights, Recommendations & limitations
 
 ### Insight 1: The value at stake is about $13,760, less than half of what the dataset's column suggests
-- **Finding:** The value of one more order from all 296 At-Risk and Churned customers is $13,760.15 ($4,064.65 At-Risk plus $9,695.50 Churned). The dataset's revenue-at-risk column adds up to $30,543.45, more than double. For At-Risk customers the two match exactly, but for Churned customers the dataset figure ($26,478.80) is about 2.7 times the value of one more order and ranges from 0.5x to 7.0x of average order value with no constant rule. A separate check outside SQL suggested that this churned figure grows the longer a customer has been gone, so it assigns the highest values to the customers least likely to return.
+- **Finding:** The value of one more order from all 296 At-Risk and Churned customers is $13,760.15 ($4,064.65 At-Risk plus $9,695.50 Churned). The dataset's revenue-at-risk column adds up to $30,543.45, more than double. For At-Risk customers the two match exactly, but for Churned customers the dataset figure ($26,478.80) is about 2.7 times the value of one more order and ranges from 0.5x to 7.0x of average order value with no constant rule. A correlation check (Query E) shows that this churned figure rises with time since last order (correlation of 0.84), so it gives its highest values to the customers who have been gone longest and are the least likely to return.
 - **Why it matters:** Sizing a win-back budget on the larger figure would overstate the opportunity and push effort toward the hardest customers to recover.
 - **Recommendation:** Use the transparent measure (one average order) to size the win-back budget, and present it as a ceiling, not a forecast, since not every customer will buy again. Ask the data owner or finance to document or correct the revenue-at-risk column before it is used for decisions.
 
@@ -164,7 +164,7 @@ WHERE Customer_Status = 'Churned';
 
 ### Limitations
 - The value at stake is one average order per customer. It assumes every contacted customer buys once more, so it is an upper bound, and no win-back results exist to estimate real recovery rates. The priority order rests on the assumption that recently lapsed customers are easier to recover, which is untested.
-- The dataset's revenue-at-risk column has no documented rule and one missing value (CUST-023). The observation that it grows with time since last order comes from a separate check outside SQL.
+- The dataset's revenue-at-risk column has no documented rule and one missing value (CUST-023).The link between time away and the dataset's revenue-at-risk figure is a correlation (0.84, Query E), not a documented rule, so it does not show how the figure was calculated.
 - The 14-day cutoff between tiers 1 and 2 is a working threshold, and other cutoffs were not tested.
 - Churn reasons are labels in the dataset, not survey answers, and skin irritation is only a proxy for actual reactions.
 - Days past refill are measured as of 10 November 2026, so the tiers shift every day and the list would need refreshing before use.
