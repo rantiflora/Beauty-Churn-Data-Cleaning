@@ -1,6 +1,33 @@
 ## Problem 4: refill cycle
 > Table paths use placeholders (beauty_churn.customers_step7) for privacy.
 
+# Problem 2: Refill Cycle & Reorder Timing
+> Simulated stakeholder brief on a synthetic dataset.
+
+## 1. Stakeholder Brief
+**From:** Head of Growth
+**Subject:** Customers should be reordering by now. Where are they?
+Hi,
+Skincare runs out, so customers should come back every month or two. But it feels like a lot of them have gone quiet. I need to know how many customers we have actually lost, whether our Active / At-Risk / Churned labels can be trusted, when customers really reorder compared with what we expect, and which lapsed customers are still worth a reminder. Could you take a look?
+Thanks!
+
+## 2. Business Questions
+| What the stakeholder said | Measurable question |
+|---|---|
+| "How many customers we have actually lost" | What share of customers is Active, At-Risk, and Churned? |
+| "Whether our labels can be trusted" | Do the status labels follow a consistent rule based on days since last order vs expected refill days? |
+| "When customers really reorder compared with what we expect" | How many days pass between a customer's orders, compared with the product's expected refill days? |
+| "Which lapsed customers are still worth a reminder" | How many At-Risk customers are only just past their refill date, and how much value do they represent? |
+### Assumptions
+- **Status:** `Customer_Status` (Active, At-Risk, Churned) is used as given in the dataset. The rule behind the labels is not documented, so Query B tests it.
+- **Refill ratio:** `Days_Since_Last_Order / Expected_Refill_Days`. A ratio above 1.0 means the customer is past their expected refill date.
+- **Reorder gap:** days between two consecutive orders of the same customer, compared with the expected refill days of the **previous** product (the one that was running out).
+- **Rescue window:** At-Risk customers are grouped by days past refill (0-14, 15-30, 31+). These cutoffs are working thresholds, not tested.
+- **Value:** `Avg_Order_Value_USD`, the estimated value of **one more order** (not lifetime value), used instead of `Revenue_Lost_or_At_Risk_USD`, whose rule is not documented.
+- **Reference date:** 10 November 2026.
+
+## 3. Analysis
+> Table paths use placeholders (beauty_churn) for privacy.
 ### Query A: Customer Status Distribution
 **Goal:** See how customers are split across Active, At-Risk, and Churned status.
 ```sql
