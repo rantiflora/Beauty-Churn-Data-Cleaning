@@ -1,4 +1,4 @@
-# Problem 7: Revenue at Risk & Win-Back Priority
+# Problem 6: Revenue at Risk & Win-Back Priority
 > Simulated stakeholder brief on a synthetic dataset.
 
 ## 1. Stakeholder Brief
