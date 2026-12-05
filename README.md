@@ -105,7 +105,3 @@ These are the customer values that were actually changed because they would dist
 Days since last order are calculated from the dataset reference date, 2026-11-10.
 
 </details>
-
-## Contact
-
-[Your Name](LINK_LINKEDIN_KAMU)
